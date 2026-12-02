@@ -269,8 +269,10 @@ void A3Engine::mSetupTextures() {
     // load every texture the world asks for; block types without one keep handle 0
     for (int t = 0; t < NUM_BLOCK_TYPES; t++) {
         if (const char* file = World::textureFile(static_cast<BlockType>(t))) {
-            // mipmapped far away avoids shimmering
-            _blockTextures[t] = CSCI441::TextureUtils::loadAndRegisterTexture(file, GL_NEAREST_MIPMAP_NEAREST, GL_NEAREST, GL_REPEAT, GL_REPEAT);
+            // nearest texel keeps the blocky look, mipmaps far away avoid shimmering
+            // anisotropy is off: drivers blend texels with it even when the filter is GL_NEAREST
+            _blockTextures[t] = CSCI441::TextureUtils::loadAndRegisterTexture(file, GL_NEAREST_MIPMAP_LINEAR, GL_NEAREST, GL_REPEAT, GL_REPEAT,
+                                                                              GL_TRUE, GL_TRUE, GL_TRUE, GL_FALSE);
         }
     }
 }

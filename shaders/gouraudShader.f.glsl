@@ -20,13 +20,7 @@ layout(location = 2) in vec2 st;            // world-space texture coordinate
 out vec4 fragColorOut;                  // color to apply to this fragment
 
 void main() {
-    // if we are looking at the back face of the fragment
-    if (!gl_FrontFacing && unlit == 0) {
-        fragColorOut = vec4( lightColor * materialAmbColor.rgb, 1.0f );
-        return;
-    }
-
-    // simple water waves 
+    // simple water waves
     vec2 uv = st;
     if (isWater == 1) {
         uv.x += 0.15 * sin(uv.y * 8.0 + 3 * time);
@@ -36,8 +30,15 @@ void main() {
     // white (1) when untextured, so the material color passes through unchanged
     vec4 tex = (useTexture == 1) ? texture(tex0, uv) : vec4(1.0);
 
+    // holes in the texture (leaves) are cut out before anything else, back faces included
     if (useTexture == 1 && tex.a < 0.5)
         discard;
+
+    // if we are looking at the back face of the fragment
+    if (!gl_FrontFacing && unlit == 0) {
+        fragColorOut = vec4( tex.rgb * lightColor * materialAmbColor.rgb, 1.0f );
+        return;
+    }
 
     // texture tints the lit color, the highlight is added on top in the light's color
     fragColorOut = vec4(tex.rgb * litColor.rgb + specColor.rgb, tex.a);
